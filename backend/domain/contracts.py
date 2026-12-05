@@ -33,3 +33,27 @@ class Submission(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     course_code: Code
+
+
+class PairVerdict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    course_a: Code
+    course_b: Code
+    verdict: Literal["same", "different"]
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
+    idempotency_key: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+    ] | None = None
+
+
+class PairWithdrawal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
+
+
+class PairVerdictBatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    judgments: Annotated[list[PairVerdict], Field(min_length=1, max_length=50)]
